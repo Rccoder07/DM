@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Smart Traffic System</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0f172a;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* Layout */
+.app {
+    display: flex;
+    gap: 40px;
+}
+
+/* Panel */
+.panel {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 15px;
+    width: 300px;
+}
+
+h2 {
+    text-align: center;
+}
+
+.rule {
+    text-align: center;
+    font-size: 13px;
+    color: #94a3b8;
+}
+
+/* Inputs */
+label {
+    display: block;
+    margin: 8px 0;
+}
+
+/* Buttons */
+button {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    border: none;
+    border-radius: 8px;
+    background: #3b82f6;
+    color: white;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    background: #2563eb;
+}
+
+/* Timer */
+.timer {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+/* Signal box */
+.signal {
+    background: black;
+    padding: 20px;
+    border-radius: 20px;
+    width: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Lights */
+.light {
+    width: 70px;
+    height: 70px;
+    border-radius: 50%;
+    margin: 10px;
+    background: #333;
+    transition: 0.4s;
+}
+
+.red { background: red; box-shadow: 0 0 25px red; }
+.yellow { background: yellow; box-shadow: 0 0 25px yellow; }
+.green { background: lime; box-shadow: 0 0 25px lime; }
+
+/* Result */
+.result {
+    margin-top: 10px;
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<!-- LEFT PANEL -->
+<div class="panel">
+    <h2>🚦 Traffic AI</h2>
+    <div class="rule">Go = (p ∧ q ∧ ¬s) ∨ r</div>
+
+    <label><input type="checkbox" id="p"> Light Green</label>
+    <label><input type="checkbox" id="q"> Road Clear</label>
+    <label><input type="checkbox" id="r"> Emergency</label>
+    <label><input type="checkbox" id="s"> Pedestrian</label>
+
+    <button onclick="evaluate()">Evaluate</button>
+    <button onclick="startSimulation()">Start Simulation</button>
+    <button onclick="stopSimulation()">Stop</button>
+
+    <div class="timer" id="timer">Timer: 0</div>
+    <div class="result" id="result"></div>
+</div>
+
+<!-- TRAFFIC LIGHT -->
+<div class="signal">
+    <div id="red" class="light"></div>
+    <div id="yellow" class="light"></div>
+    <div id="green" class="light"></div>
+</div>
+
+</div>
+
+<script>
+
+let interval = null;
+let state = 0;
+let timeLeft = 5;
+
+// Reset lights
+function resetLights() {
+    document.getElementById("red").className = "light";
+    document.getElementById("yellow").className = "light";
+    document.getElementById("green").className = "light";
+}
+
+// Evaluate logic
+function evaluate() {
+    stopSimulation();
+
+    let p = document.getElementById("p").checked;
+    let q = document.getElementById("q").checked;
+    let r = document.getElementById("r").checked;
+    let s = document.getElementById("s").checked;
+
+    let go = (p && q && !s) || r;
+
+    resetLights();
+
+    if (go) {
+        document.getElementById("green").classList.add("green");
+        document.getElementById("result").innerText = "🟢 SAFE TO GO";
+    } else {
+        document.getElementById("red").classList.add("red");
+        document.getElementById("result").innerText = "🔴 STOP";
+    }
+
+    document.getElementById("timer").innerText = "Manual Mode";
+}
+
+// Start simulation
+function startSimulation() {
+    if (interval) return;
+
+    interval = setInterval(() => {
+
+        resetLights();
+
+        if (state === 0) {
+            document.getElementById("green").classList.add("green");
+            document.getElementById("timer").innerText = "Green: " + timeLeft;
+
+            if (timeLeft-- === 0) {
+                state = 1;
+                timeLeft = 2;
+            }
+
+        } else if (state === 1) {
+            document.getElementById("yellow").classList.add("yellow");
+            document.getElementById("timer").innerText = "Yellow: " + timeLeft;
+
+            if (timeLeft-- === 0) {
+                state = 2;
+                timeLeft = 5;
+            }
+
+        } else {
+            document.getElementById("red").classList.add("red");
+            document.getElementById("timer").innerText = "Red: " + timeLeft;
+
+            if (timeLeft-- === 0) {
+                state = 0;
+                timeLeft = 5;
+            }
+        }
+
+    }, 1000);
+}
+
+// Stop simulation
+function stopSimulation() {
+    clearInterval(interval);
+    interval = null;
+    resetLights();
+    document.getElementById("timer").innerText = "Stopped";
+}
+
+</script>
+
+</body>
+</html>
